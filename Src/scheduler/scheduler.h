@@ -108,4 +108,11 @@ void vSchd_RegisterOverrunCallback(TpSchd_OverrunCb Fp_Callback);
 //outputs: task, NULL if the slot is free or out of range
 /******************************************************************************/
 const TstSchd_Task *pstSchd_GetTask(uint16_t Fu16Index);
+
+/******************************************************************************/
+//function desc: time since the scheduler was enabled
+//inputs:
+//outputs: uptime in ms (wraps after ~49 days)
+/******************************************************************************/
+uint32_t u32Schd_GetUptimeMs(void);
 #endif /* SCHEDULER_SCHEDULER_H_ */

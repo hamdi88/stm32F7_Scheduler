@@ -18,7 +18,7 @@
 
 /* Private Macros ------------------------------------------------------------*/
 
-#define Du32Safety_LogMagic       0x5AFE10C5UL   //marks a valid fault log
+#define Du32Safety_LogMagic       0x5AFE10C5UL   //marks a valid fault log SAFELOGS
 
 //every reset flag of RCC->CSR
 #define Du32Safety_ResetFlags     (RCC_CSR_BORRSTF | RCC_CSR_PINRSTF | RCC_CSR_PORRSTF | \

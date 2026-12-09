@@ -38,14 +38,34 @@ int main(void)
   vMain_InitGpios();
   //startup self-tests (CPU, flash, RAM, clock), fault handlers, MPU
   vSafety_Init();
+  //log + terminal on the ST-LINK virtual COM port (USART1 115200 8N1)
+  (void)s16Log_Init();
+  vLogCmds_Register();
+  LOG_INFO("STM32F746G-DISCO scheduler, SYSCLK %lu MHz, %s build", SystemCoreClock / 1000000UL,
+#ifdef DEBUG
+           "debug");
+#else
+           "release");
+#endif
+  vLogCmds_PrintBootInfo();
   //set scheduler tick to 1ms
   s16Schd_Init(Du16Schd_TickMs);
   //ethernet init (blocking PHY reset, must run before the watchdog is started)
   s16Main_EthStatus = s16Eth_Init(NULL);
+  if (ETH_OK == s16Main_EthStatus)
+    {
+      vEth_RegisterLinkCallback(vMain_EthLinkChanged);
+      LOG_INFO("ethernet ready, waiting for link");
+    }
+  else
+    {
+      LOG_ERROR("ethernet init failed (%d)", s16Main_EthStatus);
+    }
 
   //add task to run
   s16Schd_AddTask(vMain_HeartBeatLED, 0, 500);
   s16Schd_AddTask(vSafety_Task, 0, Du32SafetyCfg_TaskPeriodMs);
+  s16Schd_AddTask(vLog_TerminalTask, 0, Du32Log_TerminalPeriodMs);
   if (ETH_OK == s16Main_EthStatus)
     {
       s16Schd_AddTask(vEth_Process, 0, 1);
@@ -57,6 +77,9 @@ int main(void)
 
   //start scheduling
   vSchd_Enable(SCHD_ENABLE);
+  LOG_INFO("scheduler running, type 'help' in the terminal");
+  printf("> ");
+  (void)fflush(stdout);  //stdout is line buffered: show the prompt now
 
     /* Loop forever */
 	while (1)
@@ -147,6 +170,25 @@ void vMain_InitGpios(void)
 void vMain_HeartBeatLED()
 {
   LL_GPIO_TogglePin(LED_1_GPIO_Port, LED_1_Pin);
+}
+
+/******************************************************************************/
+//function desc: ethernet link change notification (from vEth_LinkTask)
+//inputs: FenState -> up/down, FenSpeed / FenDuplex -> negotiated mode
+//outputs:
+/******************************************************************************/
+void vMain_EthLinkChanged(TenEth_LinkState FenState, TenEth_Speed FenSpeed, TenEth_Duplex FenDuplex)
+{
+  if (ETH_LINK_UP == FenState)
+    {
+      LOG_INFO("ethernet link up, %s %s duplex",
+               (ETH_SPEED_100M == FenSpeed) ? "100Mbit/s" : "10Mbit/s",
+               (ETH_DUPLEX_FULL == FenDuplex) ? "full" : "half");
+    }
+  else
+    {
+      LOG_WARN("ethernet link down");
+    }
 }
 
 /******************************************************************************/
