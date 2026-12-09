@@ -42,7 +42,13 @@
 
 /* Flash CRC test ------------------------------------------------------------*/
 
+//Debug: no flash CRC check at all (the image can be changed by the debugger
+//and rebuilt without the post-build step), Release: startup + runtime check
+#ifdef DEBUG
+#define Du8SafetyCfg_FlashTestEnable      0U
+#else
 #define Du8SafetyCfg_FlashTestEnable      1U
+#endif
 
 //bytes of flash checked per vSafety_Task call (multiple of 4)
 #define Du32SafetyCfg_FlashStepBytes      1024UL

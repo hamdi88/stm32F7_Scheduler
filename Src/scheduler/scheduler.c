@@ -14,6 +14,8 @@ TstSchd_Task tstSchd_Tasks[Du16Schd_TasksMaxNb];
 volatile uint32_t u32Schd_Ticks = 0;
 //overrun notification, NULL = none
 static TpSchd_OverrunCb pSchd_OverrunCb = 0;
+//time since the scheduler was enabled (ms), incremented by SysTick
+static volatile uint32_t u32Schd_UptimeMs = 0;
 
 /******************************************************************************/
 //function desc: init task table, SysTick (disabled) and the DWT cycle counter
@@ -230,8 +232,20 @@ void vSchd_Dispatcher(void)
 }
 
 
+/******************************************************************************/
+//function desc: time since the scheduler was enabled
+//inputs:
+//outputs: uptime in ms (wraps after ~49 days)
+/******************************************************************************/
+uint32_t u32Schd_GetUptimeMs(void)
+{
+  return u32Schd_UptimeMs;
+}
+
+
 void SysTick_Handler(void)
 {
  //count the tick, the dispatcher processes it and detects accumulation
  u32Schd_Ticks++;
+ u32Schd_UptimeMs += Du16Schd_TickMs;
 }

@@ -21,6 +21,8 @@
 #include "../Src/scheduler/scheduler.h"
 #include "../Src/ethernet/ethernet.h"
 #include "../Src/safety/safety.h"
+#include "../Src/log/log.h"
+#include "../Src/log/log_cmds.h"
 
 #define LED_1_Pin LL_GPIO_PIN_1
 #define LED_1_GPIO_Port GPIOI
@@ -33,5 +35,6 @@
 void vMain_SystemClockConfig(void);
 void vMain_InitGpios(void);
 void vMain_HeartBeatLED();
+void vMain_EthLinkChanged(TenEth_LinkState FenState, TenEth_Speed FenSpeed, TenEth_Duplex FenDuplex);
 
 #endif /* MAIN_H_ */
